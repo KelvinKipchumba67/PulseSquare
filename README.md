@@ -1,7 +1,7 @@
 # PulseSquare
 
-### _Discover trusted local services anywhere — powered by community reviews._
-
+### _Discover trusted local services anywhere powered by community reviews._
+![Pulsesquare landing page](./Frontend/pulsesqaure/public/pulsesquare-md.png)
 ---
 
 ## Overview
