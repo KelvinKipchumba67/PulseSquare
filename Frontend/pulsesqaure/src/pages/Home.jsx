@@ -5,6 +5,7 @@ import {
   Search,
   Star,
   MapPin,
+  ArrowRight,
   ShieldCheck,
   Compass,
   ChevronDown,
@@ -68,26 +69,89 @@ const Pin = ({ className, icon: Icon }) => (
     </span>
     </div>
 );
-const BusinessCard = ({ biz }) => (
-    <Link
-        to={`/business/${biz._id}`}
-        className="block p-5 bg-white rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md hover:border-indigo-200 transition"
-    >
-      <h3 className="text-lg sm:text-xl font-bold text-slate-900 truncate">{biz.name}</h3>
-      <p className="text-xs sm:text-sm text-indigo-700 font-semibold mb-2 uppercase tracking-wide">
-        {biz.category}
-      </p>
 
-      <div className="flex items-center gap-2 mb-2">
-        <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
-        <span className="text-lg font-semibold text-gray-900">{biz.avgRating || 'N/A'}</span>
-        <span className="text-sm text-gray-500">({biz.reviewCount || 0} reviews)</span>
-      </div>
+const PRICE_LABELS = { 1: 'Budget', 2: 'Moderate', 3: 'Premium' };
 
-      <p className="text-slate-600 text-sm">{biz.location}</p>
-      <p className="text-emerald-700 font-semibold mt-1">{biz.priceRange}</p>
-    </Link>
-);
+// Shows a real KSh range when the business has one, otherwise a plain price tier
+const priceLabel = (biz) => {
+  const min = Number(biz.minPrice);
+  const max = Number(biz.maxPrice);
+  if (min > 0 && max >= min) {
+    return `KSh ${min.toLocaleString()} – ${max.toLocaleString()}`;
+  }
+  const level = Math.min((String(biz.priceRange || '').match(/\$/g) || []).length, 3);
+  return PRICE_LABELS[level] || '';
+};
+
+const initials = (name = '') =>
+    name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase() || '?';
+
+const BusinessCard = ({ biz }) => {
+  const rating = Number(biz.avgRating);
+  const hasRating = rating > 0;
+  const price = priceLabel(biz);
+
+  return (
+      <Link
+          to={`/business/${biz._id}`}
+          className="group flex h-full flex-col rounded-2xl border border-slate-200/70 bg-white p-5 text-left shadow-sm transition hover:border-indigo-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <div className="flex items-start gap-4">
+          <span
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-sm font-bold tracking-wide text-indigo-700"
+          >
+            {initials(biz.name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-lg font-bold text-slate-900">{biz.name}</h3>
+            <p className="mt-0.5 truncate text-xs font-semibold uppercase tracking-wide text-indigo-700">
+              {biz.category}
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-4 flex items-center gap-1.5 text-sm text-slate-600">
+          <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <span className="truncate">{biz.location}</span>
+        </p>
+
+        <div className="mt-auto pt-5">
+          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+            {hasRating ? (
+                <span className="flex items-center gap-1.5 text-sm">
+                  <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+                  <span className="font-semibold text-slate-900">{rating.toFixed(1)}</span>
+                  {biz.reviewCount > 0 && <span className="text-slate-500">({biz.reviewCount})</span>}
+                </span>
+            ) : (
+                <span className="text-sm text-slate-400">No reviews yet</span>
+            )}
+
+            {price && (
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  {price}
+                </span>
+            )}
+          </div>
+
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-700">
+            View details
+            <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+            />
+          </span>
+        </div>
+      </Link>
+  );
+};
 
 export default function Home() {
   const [what, setWhat] = useState('');
